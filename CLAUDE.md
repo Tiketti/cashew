@@ -24,3 +24,4 @@ One-page static site for PähkinÄiä, a smoked-nuts hobby brand. Canonical doma
 ## Where things live
 
 - Copy and content: `src/content.ts`. Markup: `src/App.tsx`. All styling: `src/styles.css`.
+- Share card: `og.html` + `src/og.tsx` + `src/og.css`, rendered by `pnpm og` (Playwright) to `public/og.jpg`. Regenerate it when the hero changes.

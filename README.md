@@ -17,6 +17,7 @@ Requires Node 24 (`.nvmrc`) and pnpm. The pnpm version is pinned in `package.jso
 | `pnpm format`                    | Biome format (writes files)                         |
 | `pnpm check`                     | Biome lint + format + import sorting (writes files) |
 | `pnpm ascii <photo> [--cols 64]` | Regenerate the hero ASCII art from a photo          |
+| `pnpm og`                        | Render the share card to `public/og.jpg`            |
 
 ## Where things live
 
@@ -24,6 +25,7 @@ Requires Node 24 (`.nvmrc`) and pnpm. The pnpm version is pinned in `package.jso
 - `src/assets/ascii/hero.txt`: the hero ASCII art (generated, but committed)
 - `public/photos/`: track photos. Reference them as `/photos/name.jpg` in `content.ts`
 - `src/styles.css`: everything visual
+- `og.html`, `src/og.tsx`, `src/og.css`: the OpenGraph share card (not part of the site build)
 
 ## Photos and art
 
@@ -35,6 +37,10 @@ No AI art. The look comes from your own material:
   ```bash
   magick in.jpg -auto-orient -resize '1280x1280>' -strip -interlace JPEG -quality 78 out.jpg
   ```
+
+## Share card
+
+`public/og.jpg` is the 1200×630 image link previews use. It's the hero poster laid out wide, rendered from `og.html` with the site's real fonts and CSS. After changing the hero, run `pnpm og` and commit the new image. The first time, install the browser it uses with `pnpm exec playwright install chromium`.
 
 ## Deploying (Cloudflare Pages + GitHub)
 
