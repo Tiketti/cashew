@@ -1,0 +1,373 @@
+/* Raw proof of concept — nothing here is tuned yet. */
+
+:root {
+  --ink: #111;
+  --paper: #f1eee6;
+  --wall: #8f8d88;
+  --hi: #f2ff26; /* highlighter yellow — the only colour */
+  --hi-ink: rgb(242 255 38 / 0.62); /* translucent highlighter */
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --ragged: polygon(
+    0 0,
+    100% 0,
+    100% 60%,
+    88% 100%,
+    74% 55%,
+    58% 90%,
+    42% 50%,
+    26% 95%,
+    12% 60%,
+    0 85%
+  );
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  overflow-x: clip;
+  color: var(--ink);
+  font-family: "Courier Prime", monospace;
+}
+
+h1,
+h2,
+.advisory {
+  font-family: Anton, Impact, sans-serif;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+.mono {
+  font-family: "Courier Prime", monospace;
+  text-transform: none;
+}
+
+/* The wall */
+.wall {
+  position: relative;
+  min-height: 100vh;
+  overflow: clip; /* falling strips disappear past the bottom edge */
+  padding: clamp(7rem, 20vw, 12rem) 1rem 2rem;
+  background: var(--grain), var(--wall);
+}
+
+.stencil {
+  position: absolute;
+  top: 1rem;
+  left: 50%;
+  translate: -50% 0;
+  margin: 0;
+  font-family: "Stardos Stencil", Impact, sans-serif;
+  font-weight: 700;
+  font-size: clamp(2.5rem, 11vw, 8rem);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  color: rgb(0 0 0 / 0.18);
+}
+
+/* Bottom stencil sits in normal flow below the posters, never over them */
+.stencil--low {
+  position: static;
+  translate: none;
+  margin-top: 5rem;
+  text-align: center;
+  rotate: -3deg;
+}
+
+/* Posters */
+.posters {
+  position: relative;
+  /* Above the bottom stencil (its rotate makes it paint like a positioned
+     element, later in the DOM), so falling strips drop in front of it */
+  z-index: 1;
+  display: grid;
+  gap: 2.5rem;
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+.poster {
+  position: relative;
+  padding: 2rem;
+  background: var(--grain), var(--paper);
+  rotate: var(--tilt, 0deg);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.35);
+}
+
+/* Tape */
+.poster::before,
+.poster::after {
+  content: "";
+  position: absolute;
+  top: -0.7rem;
+  width: 5rem;
+  height: 1.4rem;
+  background: rgb(255 255 255 / 0.55);
+}
+.poster::before {
+  left: 1rem;
+  rotate: -6deg;
+}
+.poster::after {
+  right: 1rem;
+  rotate: 5deg;
+}
+
+h1,
+h2 {
+  margin: 0 0 1rem;
+  line-height: 0.95;
+}
+
+h2 {
+  font-size: 2.5rem;
+}
+
+.title {
+  font-size: clamp(2rem, 8vw, 3.5rem);
+}
+
+/* Highlighter: translucent and multiplied into the paper, so grain shows through */
+mark {
+  background: var(--hi-ink);
+  mix-blend-mode: multiply;
+  color: inherit;
+  padding: 0 0.15em;
+}
+
+.ascii {
+  margin: 1rem 0 0;
+  font-size: clamp(4px, calc((min(100vw, 40rem) - 6rem) / (var(--cols) * 0.6)), 12px);
+  line-height: 1;
+}
+
+/* PMRC-style label: a solid black slab, a small wide-tracked top line,
+   the big words on a white band inset from the sides, a black lip below.
+   Roughly 2:1 like the original. */
+.advisory {
+  display: grid;
+  width: 11.5rem;
+  margin: 1rem 0 0 auto;
+  padding: 0 0.35rem 0.65rem;
+  background: var(--ink);
+  color: #fff;
+  text-align: center;
+  line-height: 1;
+}
+.advisory__top {
+  padding: 0.5rem 0 0.4rem;
+  font-size: 1.3rem;
+  letter-spacing: 0.22em;
+  text-indent: 0.22em; /* re-centre after the tracking */
+}
+.advisory__mid {
+  padding: 0.4rem 0 0.35rem;
+  background: #fff;
+  color: var(--ink);
+  font-size: 1.85rem;
+}
+
+/* Tracklist */
+.tracks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Breathing room above a track scrolled to the top of the screen */
+.tracks li {
+  scroll-margin-top: 1rem;
+}
+
+/* Track names are hand-written on the cassette insert */
+.track {
+  font-family: "Permanent Marker", "Comic Sans MS", cursive;
+  display: grid;
+  /* Number and time size to their content, so the name gets the rest and
+     rarely wraps. If it does wrap, the row grows with it. */
+  grid-template-columns: 2.5ch 1fr auto;
+  align-items: baseline;
+  gap: 0.75rem;
+  line-height: 1.2;
+  width: 100%;
+  padding: 0.5rem 0;
+  border: 0;
+  border-bottom: 2px solid var(--ink);
+  background: none;
+  font-size: clamp(1.2rem, 6vw, 1.5rem);
+  text-align: left;
+  cursor: pointer;
+}
+
+.track:hover,
+.track[aria-expanded="true"] {
+  background: var(--hi-ink);
+}
+
+.track__name {
+  justify-self: start;
+}
+
+/* The Instagram handle, scrawled onto the flyer in marker */
+.handle {
+  font-family: "Permanent Marker", "Comic Sans MS", cursive;
+  font-size: 1.25em;
+  color: inherit;
+}
+
+/* Dashed underline = "this does something": track names, DEEZ tabs, handle */
+.track__name,
+.tab__text,
+.handle {
+  text-decoration: underline dashed 2px;
+  text-underline-offset: 0.2em;
+}
+
+.handle:hover {
+  background: var(--hi-ink);
+}
+
+/* Until any photo has been opened, the first track slowly breathes
+   highlighter yellow: a nudge, not a blink */
+.track--hint {
+  animation: hint 2.4s ease-in-out infinite;
+}
+
+@keyframes hint {
+  50% {
+    background: var(--hi-ink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track--hint {
+    animation: none;
+    background: rgb(242 255 38 / 0.3);
+  }
+}
+
+.poster > div + div {
+  margin-top: 2rem;
+}
+
+.xerox {
+  display: block;
+  width: 100%;
+  margin: 1rem 0;
+}
+
+.xerox--pending {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  background: repeating-linear-gradient(45deg, var(--ink) 0 2px, transparent 2px 10px);
+}
+
+/* Tear-off flyer: paper on top, strips hanging below it over the wall */
+.tearoff {
+  rotate: var(--tilt, 0deg);
+}
+
+.tearoff .poster {
+  rotate: none;
+  box-shadow: none;
+}
+
+.tabs {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tab {
+  position: relative;
+  flex: 1;
+  height: 9rem;
+}
+
+/* The ragged stub that stays on the flyer once a strip is torn off */
+.tab::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 0.9rem;
+  background: var(--grain), var(--paper);
+  clip-path: var(--ragged);
+}
+
+.tab button {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column-reverse; /* emoji at the top, word below */
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0;
+  border: 0;
+  border-left: 1px dashed var(--ink);
+  background: var(--grain), var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Only the word runs vertically (reading bottom to top). The emoji stays in
+   normal horizontal text: Firefox shrinks or drops emoji in vertical text. */
+.tab__text {
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+}
+
+.tab__emoji {
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.tab:first-child button {
+  border-left: 0;
+}
+
+.tab button:hover {
+  background: var(--grain), var(--hi);
+}
+
+.tab--ripping button {
+  z-index: 1;
+  animation: rip 1.6s forwards;
+}
+
+/* A tug, a little wobble, then gravity */
+@keyframes rip {
+  0% {
+    translate: 0 0;
+    rotate: 0deg;
+    animation-timing-function: ease-out;
+  }
+  12% {
+    translate: 0 0.6rem;
+    rotate: 6deg;
+    animation-timing-function: ease-in-out;
+  }
+  25% {
+    translate: -0.3rem 2rem;
+    rotate: -8deg;
+    animation-timing-function: cubic-bezier(0.5, 0, 1, 1);
+  }
+  100% {
+    translate: 1.5rem 120vh;
+    rotate: 50deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab--ripping button {
+    animation-duration: 1ms;
+  }
+}
