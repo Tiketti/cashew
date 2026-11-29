@@ -1,0 +1,50 @@
+/* OpenGraph card only (og.html). Builds on styles.css. */
+
+.og {
+  width: 1200px;
+  height: 630px;
+  min-height: 0;
+  padding: 0;
+}
+
+/* Smaller than on the site so it ends well above the poster */
+.og .stencil {
+  top: 6px;
+  font-size: 92px;
+}
+
+.og__poster {
+  position: absolute;
+  top: 130px;
+  left: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  width: 1040px;
+  height: 460px;
+  padding: 2.5rem 3rem;
+  rotate: -1.5deg;
+}
+
+.og__text {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-self: stretch;
+}
+
+.og__title {
+  margin: 0;
+  font-size: 88px;
+}
+
+.og .advisory {
+  margin: 0;
+}
+
+.og__ascii {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1;
+}
