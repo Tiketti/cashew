@@ -54,11 +54,14 @@ Canonical: **casheweverythingaroundme.com**. Everything else 301-redirects to it
 | `casheweverything.com`             | redirect to the canonical apex |
 | `www.casheweverything.com`         | redirect to the canonical apex |
 
-Setup, all in Cloudflare:
+How it's set up (all in Cloudflare; both domains are registered at Porkbun with their nameservers pointed at Cloudflare):
 
-1. Add both domains as zones (point the registrar's nameservers at Cloudflare if they were bought elsewhere).
-2. In the Pages project, add `casheweverythingaroundme.com` under **Custom domains**.
-3. In each zone, add proxied DNS records for the hosts that only redirect: `AAAA` with content `100::` for `@` and `www` in `casheweverything.com`, and for `www` in `casheweverythingaroundme.com`.
-4. In each zone, add a **Redirect Rule**: when the hostname is one of the redirecting hosts, do a dynamic 301 to `concat("https://casheweverythingaroundme.com", http.request.uri.path)` with "Preserve query string" on.
+1. Both domains are zones on the Free plan.
+2. The Pages project `cashew` has `casheweverythingaroundme.com` as its custom domain, which added a proxied `CNAME` to `cashew-bcd.pages.dev`.
+3. The hosts that only redirect have proxied `A` records to `192.0.2.1`, a placeholder that is never reached: `@` and `www` in `casheweverything.com`, and `www` in `casheweverythingaroundme.com`.
+4. Redirect rules (Rules → Redirect Rules), 301 with "Preserve query string" on:
+   - `casheweverythingaroundme.com`: `https://www.casheweverythingaroundme.com/*` to `https://casheweverythingaroundme.com/${1}`
+   - `casheweverything.com`: `https://*casheweverything.com/*` to `https://casheweverythingaroundme.com/${2}`
+5. **Always Use HTTPS** is on in both zones, so `http://` requests become `https://` before the rules run.
 
 `index.html` carries `<link rel="canonical">` for the apex.
