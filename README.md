@@ -45,7 +45,20 @@ No AI art. The look comes from your own material:
 
 ### Domains
 
-Add the domain(s) under the Pages project's **Custom domains**. If both are bought, choose a canonical one. Then:
+Canonical: **casheweverythingaroundme.com**. Everything else 301-redirects to it, keeping the path and query:
 
-- Add a 301 redirect rule on the other domain's zone that keeps the path.
-- Uncomment the `<link rel="canonical">` in `index.html`.
+| Host                               | Goes to                        |
+| ---------------------------------- | ------------------------------ |
+| `casheweverythingaroundme.com`     | the Pages project              |
+| `www.casheweverythingaroundme.com` | redirect to the apex           |
+| `casheweverything.com`             | redirect to the canonical apex |
+| `www.casheweverything.com`         | redirect to the canonical apex |
+
+Setup, all in Cloudflare:
+
+1. Add both domains as zones (point the registrar's nameservers at Cloudflare if they were bought elsewhere).
+2. In the Pages project, add `casheweverythingaroundme.com` under **Custom domains**.
+3. In each zone, add proxied DNS records for the hosts that only redirect: `AAAA` with content `100::` for `@` and `www` in `casheweverything.com`, and for `www` in `casheweverythingaroundme.com`.
+4. In each zone, add a **Redirect Rule**: when the hostname is one of the redirecting hosts, do a dynamic 301 to `concat("https://casheweverythingaroundme.com", http.request.uri.path)` with "Preserve query string" on.
+
+`index.html` carries `<link rel="canonical">` for the apex.
