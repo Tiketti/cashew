@@ -1,6 +1,6 @@
 # PähkinÄiä / cashew
 
-One-page static site for PähkinÄiä, a smoked-nuts hobby brand. The domain(s) are casheweverything.com and/or casheweverythingaroundme.com (canonical not decided yet). The name is a pun on "C.R.E.A.M.".
+One-page static site for PähkinÄiä, a smoked-nuts hobby brand. Canonical domain: casheweverythingaroundme.com. casheweverything.com and both www hosts 301-redirect to it (Cloudflare redirect rule, not code). The name is a pun on "C.R.E.A.M.".
 
 ## Stack and rules
 
